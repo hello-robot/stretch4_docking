@@ -70,22 +70,24 @@ from stretch4_pyhesai_wrapper.ptc_client import (
     set_return_mode,
     RETURN_MODE_NAMES,
 )
+from stretch4_docking.utils.lidar_connection import call_when_ready
 
 # Set LiDARs to single-return if needed
-lmode = get_return_mode(LEFT_LIDAR_IP)
-rmode = get_return_mode(RIGHT_LIDAR_IP)
+# call_when_ready retries while the LiDARs are still booting
+lmode = call_when_ready(get_return_mode, LEFT_LIDAR_IP)
+rmode = call_when_ready(get_return_mode, RIGHT_LIDAR_IP)
 modes_before = None
 if RETURN_MODE_NAMES.get(lmode, 'unknown') != 'strongest' or \
     RETURN_MODE_NAMES.get(rmode, 'unknown') != 'strongest':
     modes_before = (lmode, rmode)
-    set_return_mode(LEFT_LIDAR_IP, 1) # 1 -> strongest
-    set_return_mode(RIGHT_LIDAR_IP, 1)
+    call_when_ready(set_return_mode, LEFT_LIDAR_IP, 1) # 1 -> strongest
+    call_when_ready(set_return_mode, RIGHT_LIDAR_IP, 1)
 
 # Change it back if needed
 if modes_before is not None:
     lmode, rmode = modes_before
-    set_return_mode(LEFT_LIDAR_IP, lmode)
-    set_return_mode(RIGHT_LIDAR_IP, rmode)
+    call_when_ready(set_return_mode, LEFT_LIDAR_IP, lmode)
+    call_when_ready(set_return_mode, RIGHT_LIDAR_IP, rmode)
 ```
 
 ### ROS2
